@@ -848,7 +848,7 @@
             border-radius: 5px 14px 14px 5px;
             transform: translate(var(--x), calc(-50% + var(--lift))) rotate(var(--r));
             transform-origin: 50% 90%;
-            transition: transform .7s var(--ease);
+            transition: transform .7s var(--ease), z-index 0s linear .25s;
             animation: fanIn 1.2s var(--ease) backwards;
         }
 
@@ -894,26 +894,66 @@
             opacity: 1;
         }
 
-        .stack-book:nth-child(1) {
+        /* Positions in the fan (JavaScript rotates these on phones) */
+        .stack-book[data-pos="left"] {
             --x: -84%;
             --r: -12deg;
-            --float-delay: -2s;
             z-index: 1;
+        }
+
+        .stack-book[data-pos="center"] {
+            --x: -50%;
+            --r: 0deg;
+            z-index: 3;
+        }
+
+        .stack-book[data-pos="right"] {
+            --x: -16%;
+            --r: 12deg;
+            z-index: 2;
+        }
+
+        /* Entrance timing and float rhythm stay tied to each book */
+        .stack-book:nth-child(1) {
+            --float-delay: -2s;
             animation-delay: .3s;
         }
 
         .stack-book:nth-child(2) {
             --float-delay: 0s;
-            z-index: 3;
             animation-delay: .42s;
         }
 
         .stack-book:nth-child(3) {
-            --x: -16%;
-            --r: 12deg;
             --float-delay: -4s;
-            z-index: 2;
             animation-delay: .54s;
+        }
+
+        /* Carousel dots (shown on phones) */
+        .stack-dots {
+            position: absolute;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            display: none;
+            gap: 6px;
+        }
+
+        .stack-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--line);
+            transition: width .4s var(--ease), background-color .3s;
+        }
+
+        .stack-dots span.active {
+            width: 18px;
+            background: var(--primary);
+        }
+
+        .stack-art {
+            transition: filter .5s ease;
         }
 
         .stack-book:focus-visible {
@@ -960,12 +1000,12 @@
         }
 
         @media (hover: hover) {
-            .hero-stack:hover .stack-book:nth-child(1) {
+            .hero-stack:hover .stack-book[data-pos="left"] {
                 --x: -100%;
                 --r: -17deg;
             }
 
-            .hero-stack:hover .stack-book:nth-child(3) {
+            .hero-stack:hover .stack-book[data-pos="right"] {
                 --x: 0%;
                 --r: 17deg;
             }
@@ -985,20 +1025,6 @@
 
             50% {
                 transform: translateY(-8px);
-            }
-        }
-
-        @media (hover: hover) {
-            .hero-stack:hover .stack-book:nth-child(1) {
-                transform: translate(-98%, -51%) rotate(-18deg);
-            }
-
-            .hero-stack:hover .stack-book:nth-child(2) {
-                transform: translate(-50%, -56%) rotate(0deg);
-            }
-
-            .hero-stack:hover .stack-book:nth-child(3) {
-                transform: translate(-2%, -51%) rotate(18deg);
             }
         }
 
@@ -2413,6 +2439,240 @@
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
+
+        /* Book preview popup */
+        .book-cover {
+            cursor: pointer;
+        }
+
+        .preview-content {
+            width: min(880px, 100%);
+        }
+
+        .preview-top {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 20px;
+            margin-bottom: 18px;
+        }
+
+        .preview-cover {
+            position: relative;
+            aspect-ratio: 2 / 3;
+            border-radius: 4px 10px 10px 4px;
+            overflow: hidden;
+            background: var(--bg-soft);
+            box-shadow: var(--shadow-md);
+        }
+
+        .preview-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .meta-chip {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--bg-soft);
+            color: var(--ink-2);
+            font-size: .78rem;
+            font-weight: 700;
+        }
+
+        .preview-desc {
+            color: var(--ink-2);
+            font-size: .93rem;
+            line-height: 1.65;
+            white-space: pre-line;
+            max-height: 10.5em;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .preview-frame {
+            display: block;
+            width: 100%;
+            height: min(60vh, 540px);
+            margin-bottom: 16px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: #fff;
+        }
+
+        .preview-note {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding: 14px 16px;
+            border: 1.5px dashed var(--line);
+            border-radius: var(--radius);
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        .preview-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        @media (max-width: 640px) {
+            .preview-top {
+                grid-template-columns: 90px 1fr;
+                gap: 14px;
+            }
+
+            .preview-frame {
+                height: 55vh;
+            }
+
+            .preview-actions .btn {
+                flex: 1;
+            }
+        }
+
+        /* =========================================================
+   MOBILE FIXES + MOBILE HERO
+   ========================================================= */
+
+        /* Stop anything (like the hero glow) from making the page wider than the screen */
+        .main-wrapper {
+            overflow-x: hidden;
+            overflow-x: clip;
+        }
+
+        @media (max-width: 640px) {
+
+            /* Header: everything fits on one line */
+            .header-content {
+                gap: 10px;
+            }
+
+            .header-left {
+                gap: 8px;
+            }
+
+            .header-right .theme-toggle {
+                display: none;
+            }
+
+            /* theme switch is in the ☰ menu */
+
+            /* Hero: covers first, then headline + search, centered */
+            .hero {
+                gap: 14px;
+                padding: 16px 0 8px;
+                text-align: center;
+            }
+
+            .hero-stack {
+                order: -1;
+                height: 300px;
+            }
+
+            .stack-book {
+                width: 132px;
+                top: 44%;
+            }
+
+            .stack-book[data-pos="left"] {
+                --x: -104%;
+                --r: -14deg;
+            }
+
+            .stack-book[data-pos="right"] {
+                --x: 4%;
+                --r: 14deg;
+            }
+
+            .stack-book:not([data-pos="center"]) .stack-art {
+                filter: brightness(.8) saturate(.85);
+            }
+
+            .stack-label {
+                display: none;
+            }
+
+            .stack-dots {
+                display: flex;
+            }
+
+            .stack-hint {
+                bottom: 2px;
+                font-size: .8rem;
+            }
+
+            .hero-copy {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .hero-title {
+                font-size: clamp(2.05rem, 9.5vw, 2.6rem);
+                max-width: 13ch;
+            }
+
+            .hero-sub {
+                font-size: .97rem;
+                margin-top: 12px;
+                max-width: 34ch;
+            }
+
+            .hero-search {
+                width: 100%;
+                margin-top: 22px;
+            }
+
+            /* Genre chips: one swipeable row that fades at the edges */
+            .hero-chips {
+                flex-wrap: nowrap;
+                justify-content: flex-start;
+                overflow-x: auto;
+                width: calc(100% + 32px);
+                margin: 14px -16px 0;
+                padding: 2px 16px 6px;
+                scrollbar-width: none;
+                -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 24px), transparent);
+                mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 24px), transparent);
+            }
+
+            .hero-chips::-webkit-scrollbar {
+                display: none;
+            }
+
+            .chips-label {
+                display: none;
+            }
+
+            .chip {
+                flex-shrink: 0;
+            }
+        }
+        /* Keep the hero exactly as wide as the screen; wide content (like the chip row) scrolls inside it */
+.hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+}
+
+.hero-copy,
+.hero-stack {
+    min-width: 0;
+}
+
+@media (max-width: 900px) {
+    .hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
     </style>
 </head>
 
@@ -2515,7 +2775,7 @@
                     </div>
 
                     <div class="hero-stack">
-                        <button type="button" class="stack-book" data-subject="Mystery"
+                        <button type="button" class="stack-book" data-pos="left" data-subject="Mystery"
                             aria-label="Browse mystery books">
                             <span class="stack-art">
                                 <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -2549,7 +2809,7 @@
                             <span class="stack-label">Mystery</span>
                         </button>
 
-                        <button type="button" class="stack-book" data-subject="Fantasy"
+                        <button type="button" class="stack-book" data-pos="center" data-subject="Fantasy"
                             aria-label="Browse fantasy books">
                             <span class="stack-art">
                                 <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -2590,7 +2850,7 @@
                             <span class="stack-label">Fantasy</span>
                         </button>
 
-                        <button type="button" class="stack-book" data-subject="Romance"
+                        <button type="button" class="stack-book" data-pos="right" data-subject="Romance"
                             aria-label="Browse romance books">
                             <span class="stack-art">
                                 <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -2609,7 +2869,7 @@
                             </span>
                             <span class="stack-label">Romance</span>
                         </button>
-
+                        <div class="stack-dots" aria-hidden="true"><span></span><span></span><span></span></div>
                         <p class="stack-hint">Pick a cover to browse that genre</p>
                     </div>
                 </section>
@@ -2923,6 +3183,18 @@
             <div id="shelf-options" class="shelf-options"></div>
         </div>
     </div>
+    <div id="preview-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+        <div class="modal-content preview-content">
+            <div class="modal-header">
+                <div>
+                    <h2 id="preview-title">Book preview</h2>
+                    <p class="modal-sub" id="preview-author"></p>
+                </div>
+                <button type="button" class="close-modal" aria-label="Close">&times;</button>
+            </div>
+            <div class="preview-body" id="preview-body"></div>
+        </div>
+    </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -3098,16 +3370,71 @@
                 });
             }
 
+
+            // Maps any backend shelf name (READING, WANTTOREAD, want_to_read, FINISHED...) to our keys
+            const SHELF_KEY_MAP = {
+                READING: 'reading', CURRENTLYREADING: 'reading',
+                WANTTOREAD: 'wantToRead',
+                FINISHED: 'history', READ: 'history', HISTORY: 'history'
+            };
+
+            function shelfKeyFor(type) {
+                return SHELF_KEY_MAP[String(type || '').replace(/[^a-zA-Z]/g, '').toUpperCase()] || null;
+            }
+
+            function normalizeShelfEntry(entry) {
+                const b = entry.book || entry;
+                const v = b.volumeInfo || b;
+                const googleId = b.googleBooksId || b.google_books_id || entry.googleBooksId || entry.google_books_id
+                    || (b.volumeInfo ? b.id : null);
+                if (!googleId) return null;
+
+                return {
+                    book: {
+                        google_books_id: googleId,
+                        title: v.title,
+                        authors: Array.isArray(v.authors) ? v.authors.join(', ') : v.authors,
+                        thumbnail: v.thumbnail || v.imageLinks?.thumbnail,
+                        description: v.description,
+                        pageCount: v.pageCount ?? v.page_count,
+                        categories: v.categories
+                    },
+                    shelf_type: entry.shelfType || entry.shelf_type
+                };
+            }
+
+            function parseShelves(payload) {
+                const result = { reading: [], wantToRead: [], history: [] };
+                const root = payload?.data ?? payload;
+                const shelves = root?.bookshelves ?? root?.shelves ?? root;
+
+                const add = (key, entry) => {
+                    const item = normalizeShelfEntry(entry);
+                    if (key && item) result[key].push(item);
+                };
+
+                if (Array.isArray(shelves)) {
+                    // Flat list: [{ shelfType: 'READING', book: {...} }, ...]
+                    shelves.forEach(e => add(shelfKeyFor(e.shelfType || e.shelf_type), e));
+                } else if (shelves && typeof shelves === 'object') {
+                    // Grouped: { reading: [...], wantToRead: [...], finished: [...] } or { READING: [...] }
+                    Object.entries(shelves).forEach(([name, list]) => {
+                        if (Array.isArray(list)) list.forEach(e => add(shelfKeyFor(name), e));
+                    });
+                }
+                return result;
+            }
+
             async function getBackendBookshelf() {
                 try {
                     const data = await backendRequest('/bookshelf');
-                    return data.data.bookshelves || { reading: [], wantToRead: [], finished: [] };
+                    console.log('Bookshelf response from server:', data); // helps debugging; remove later
+                    return parseShelves(data);
                 } catch (error) {
                     console.error('Failed to get bookshelf:', error);
-                    return { reading: [], wantToRead: [], finished: [] };
+                    return null;
                 }
             }
-
             async function addToBackendShelf(book, shelfType) {
                 const bookData = book.book || book;
                 const bookId = bookData.id || bookData.google_books_id;
@@ -3201,8 +3528,7 @@
                     ? `<img src="${escapeHtml(coverUrl)}" alt="Cover of ${escapeHtml(title)}" loading="lazy">`
                     : generatedCover(title, author);
 
-                const readLink = bookData.accessInfo?.webReaderLink || book.accessInfo?.webReaderLink || volumeInfo.preview_link;
-
+                const bookId = bookData.id || bookData.google_books_id;
                 const card = document.createElement('article');
                 card.className = 'book-card'
                     + (cardType === 'reading' ? ' book-card--reading' : '')
@@ -3212,8 +3538,8 @@
                 if (cardType === 'reading') {
                     actionsHtml = `<button type="button" class="mark-as-read-btn" title="Mark as read"><i class="fas fa-check"></i> Mark as read</button>`;
                 }
-                if (readLink) {
-                    actionsHtml += `<a href="${escapeHtml(readLink)}" target="_blank" rel="noopener" class="read-now-btn" title="Read preview" aria-label="Read a preview of ${escapeHtml(title)}"><i class="fas fa-book-open-reader"></i></a>`;
+                if (bookId) {
+                    actionsHtml += `<button type="button" class="read-now-btn" title="Preview" aria-label="Preview ${escapeHtml(title)}"><i class="fas fa-book-open-reader"></i></button>`;
                 }
 
                 card.innerHTML = `
@@ -3246,14 +3572,11 @@
                 });
 
                 card.querySelector('.read-now-btn')?.addEventListener('click', e => {
-                    if (!appState.currenfetUser) {
-                        e.preventDefault();
-                        selectAuthTab('login');
-                        openModal('auth');
-                        return;
-                    }
-                    addBookToShelf(book, 'reading');
+                    e.stopPropagation();
+                    openPreviewModal(book);
                 });
+
+                card.querySelector('.book-cover')?.addEventListener('click', () => openPreviewModal(book));
 
                 card.querySelector('.mark-as-read-btn')?.addEventListener('click', e => {
                     e.stopPropagation();
@@ -3446,6 +3769,8 @@
 
             function closeModals() {
                 modals.forEach(modal => modal.classList.remove('is-open'));
+                const previewBody = document.getElementById('preview-body');
+                if (previewBody) previewBody.innerHTML = '';
                 if (!sidebar.classList.contains('open')) document.body.classList.remove('no-scroll');
             }
 
@@ -3589,6 +3914,89 @@
                 }
             });
 
+
+            // --- BOOK PREVIEW ---
+            function plainText(html) {
+                // Safely turns any HTML in a description into plain text
+                return new DOMParser().parseFromString(String(html), 'text/html').body.textContent || '';
+            }
+
+            function openPreviewModal(book) {
+                const bookData = book.book || book;
+                const v = bookData.volumeInfo || bookData;
+                const access = bookData.accessInfo || book.accessInfo || {};
+                const id = bookData.id || bookData.google_books_id;
+                const title = v.title || 'Untitled';
+                const author = Array.isArray(v.authors) ? v.authors.join(', ') : (v.authors || 'Unknown author');
+
+                const googleUrl = v.previewLink || v.infoLink || v.preview_link
+                    || (id ? `https://books.google.com/books?id=${encodeURIComponent(id)}` : '');
+
+                // Only embed when Google says a preview exists and may be embedded
+                const canEmbed = Boolean(id) && access.embeddable === true
+                    && ['PARTIAL', 'ALL_PAGES'].includes(access.viewability);
+
+                document.getElementById('preview-title').textContent = title;
+                document.getElementById('preview-author').textContent = author;
+
+                const coverUrl = getCoverUrl(v);
+                const coverHtml = coverUrl
+                    ? `<img src="${escapeHtml(coverUrl)}" alt="">`
+                    : generatedCover(title, author);
+
+                const chips = [];
+                if (v.publishedDate) chips.push(String(v.publishedDate).slice(0, 4));
+                if (v.pageCount) chips.push(`${v.pageCount} pages`);
+                if (Array.isArray(v.categories) && v.categories[0]) chips.push(v.categories[0]);
+                if (v.averageRating) chips.push(`★ ${v.averageRating}`);
+
+                const description = v.description
+                    ? plainText(v.description)
+                    : 'No description is available for this book.';
+
+                const frameHtml = canEmbed
+                    ? `<iframe class="preview-frame"
+                   src="https://books.google.com/books?id=${encodeURIComponent(id)}&lpg=PP1&pg=PP1&output=embed"
+                   title="Preview of ${escapeHtml(title)}" loading="lazy" allowfullscreen></iframe>`
+                    : `<p class="preview-note"><i class="fas fa-circle-info"></i>
+               A preview isn't available on this page for this book. You can still open it on Google Books.</p>`;
+
+                document.getElementById('preview-body').innerHTML = `
+        <div class="preview-top">
+            <div class="preview-cover">${coverHtml}</div>
+            <div>
+                ${chips.length ? `<div class="preview-meta">${chips.map(c => `<span class="meta-chip">${escapeHtml(c)}</span>`).join('')}</div>` : ''}
+                <p class="preview-desc">${escapeHtml(description)}</p>
+            </div>
+        </div>
+        ${frameHtml}
+        <div class="preview-actions">
+            ${googleUrl ? `<a class="btn ${canEmbed ? 'btn-ghost' : 'btn-primary'}" href="${escapeHtml(googleUrl)}" target="_blank" rel="noopener">
+                <i class="fas fa-arrow-up-right-from-square"></i> Open in Google Books</a>` : ''}
+            <button type="button" class="btn ${canEmbed || !googleUrl ? 'btn-primary' : 'btn-ghost'}" id="preview-add-btn">
+                <i class="fas fa-plus"></i> Add to shelf
+            </button>
+        </div>`;
+
+                // If the cover image fails, show the designed cover
+                const img = document.querySelector('#preview-body .preview-cover img');
+                if (img) {
+                    img.addEventListener('error', () => { img.outerHTML = generatedCover(title, author); }, { once: true });
+                }
+
+                document.getElementById('preview-add-btn').addEventListener('click', () => {
+                    closeModals();
+                    if (!appState.currentUser) {
+                        selectAuthTab('login');
+                        openModal('auth');
+                        showNotification('Sign in to save books to your shelves.', 'info');
+                        return;
+                    }
+                    openShelfModal(book);
+                });
+
+                openModal('preview');
+            }
             // --- BOOKSHELF & PROFILE ---
             function openShelfModal(book) {
                 const bookData = book.book || book;
@@ -3712,20 +4120,12 @@
 
             async function loadUserData() {
                 if (!appState.currentUser) return;
-                try {
-                    const bookshelfData = await getBackendBookshelf();
-                    appState.userShelves = {
-                        reading: bookshelfData.reading || [],
-                        wantToRead: bookshelfData.wantToRead || [],
-                        history: bookshelfData.finished || []
-                    };
-                    refreshShelfViews();
-                    updateProfileDashboard();
-                } catch (error) {
-                    console.error('Failed to load user data:', error);
-                }
+                const shelves = await getBackendBookshelf();
+                if (!shelves) return; // keep what we have if the request failed
+                appState.userShelves = shelves;
+                refreshShelfViews();
+                updateProfileDashboard();
             }
-
             function updateShelfCounts() {
                 const map = { reading: 'count-reading', wantToRead: 'count-want', history: 'count-history' };
                 Object.entries(map).forEach(([key, id]) => {
@@ -3748,22 +4148,34 @@
 
             async function updateProfileDashboard() {
                 if (!appState.currentUser) return;
-                try {
-                    const name = appState.currentUser.name || 'Reader';
-                    document.getElementById('profile-avatar').textContent = name.charAt(0).toUpperCase();
-                    document.getElementById('profile-name').textContent = name;
-                    document.getElementById('profile-email').textContent = appState.currentUser.email || '';
-                    document.getElementById('stats-groups').textContent = appState.joinedGroups.size;
 
-                    const stats = await getBackendStats();
-                    document.getElementById('stats-books-read').textContent = stats.total_books_read || 0;
-                    document.getElementById('stats-pages-read').textContent = (stats.total_pages_read || 0).toLocaleString();
-                    document.getElementById('stats-genres').textContent = stats.unique_genres || 0;
-                } catch (error) {
-                    console.error('Failed to update profile dashboard:', error);
-                }
+                const name = appState.currentUser.name || 'Reader';
+                document.getElementById('profile-avatar').textContent = name.charAt(0).toUpperCase();
+                document.getElementById('profile-name').textContent = name;
+                document.getElementById('profile-email').textContent = appState.currentUser.email || '';
+                document.getElementById('stats-groups').textContent = appState.joinedGroups.size;
+
+                // Work out stats from the user's shelves (no backend endpoint needed)
+                const shelves = appState.userShelves;
+                const finished = shelves.history || [];
+                const allBooks = [...(shelves.reading || []), ...(shelves.wantToRead || []), ...finished];
+
+                const pagesRead = finished.reduce((sum, entry) => {
+                    const book = entry.book || entry;
+                    return sum + (Number(book.pageCount) || 0);
+                }, 0);
+
+                const genres = new Set();
+                allBooks.forEach(entry => {
+                    const categories = (entry.book || entry).categories;
+                    const list = Array.isArray(categories) ? categories : (categories ? [categories] : []);
+                    list.forEach(c => genres.add(String(c).split('/')[0].trim()));
+                });
+
+                document.getElementById('stats-books-read').textContent = finished.length;
+                document.getElementById('stats-pages-read').textContent = pagesRead.toLocaleString();
+                document.getElementById('stats-genres').textContent = genres.size;
             }
-
             // --- SEARCH & SUGGESTIONS ---
             async function handleSearch() {
                 const query = searchInput.value.trim();
@@ -3852,7 +4264,7 @@
                 searchFor(query);
             });
 
-            document.querySelectorAll('.chip[data-subject], .stack-book[data-subject]').forEach(chip => {
+            document.querySelectorAll('.chip[data-subject]').forEach(chip => {
                 chip.addEventListener('click', () => searchFor(`subject:"${chip.dataset.subject}"`));
             });
 
@@ -3979,8 +4391,83 @@
                 items.forEach(el => observer.observe(el));
             }
 
+            // --- HERO COVER STACK (rotates and swipes on phones) ---
+            function setupHeroStack() {
+                const stack = document.querySelector('.hero-stack');
+                if (!stack) return;
+
+                const books = [...stack.querySelectorAll('.stack-book')];
+                const dots = [...stack.querySelectorAll('.stack-dots span')];
+                const hint = stack.querySelector('.stack-hint');
+                const isPhone = window.matchMedia('(max-width: 640px)');
+                let center = Math.max(0, books.findIndex(b => b.dataset.pos === 'center'));
+                let timer = null;
+
+                function layout(index) {
+                    center = (index + books.length) % books.length;
+                    books.forEach((book, i) => {
+                        const offset = (i - center + books.length) % books.length;
+                        book.dataset.pos = offset === 0 ? 'center' : offset === 1 ? 'right' : 'left';
+                    });
+                    dots.forEach((dot, i) => dot.classList.toggle('active', i === center));
+                    if (hint) {
+                        hint.textContent = isPhone.matches
+                            ? `Tap the front cover to browse ${books[center].dataset.subject.toLowerCase()}`
+                            : 'Pick a cover to browse that genre';
+                    }
+                }
+
+                function stop() {
+                    clearInterval(timer);
+                    timer = null;
+                }
+
+                function start() {
+                    stop();
+                    if (!isPhone.matches || prefersReducedMotion || document.hidden) return;
+                    timer = setInterval(() => layout(center + 1), 3500);
+                }
+
+                // Phones: tapping a side book brings it to the front; tapping the front book opens the genre
+                books.forEach((book, i) => {
+                    book.addEventListener('click', () => {
+                        if (isPhone.matches && i !== center) {
+                            layout(i);
+                            start();
+                            return;
+                        }
+                        searchFor(`subject:"${book.dataset.subject}"`);
+                    });
+                });
+
+                // Swipe left/right to flip through covers
+                let touchX = null;
+                stack.addEventListener('touchstart', (e) => {
+                    touchX = e.touches[0].clientX;
+                    stop();
+                }, { passive: true });
+
+                stack.addEventListener('touchend', (e) => {
+                    if (touchX === null) return;
+                    const dx = e.changedTouches[0].clientX - touchX;
+                    touchX = null;
+                    if (Math.abs(dx) > 40) layout(center + (dx < 0 ? 1 : -1));
+                    start();
+                }, { passive: true });
+
+                // Back to the original layout on bigger screens; pause when the tab is hidden
+                isPhone.addEventListener('change', () => {
+                    if (!isPhone.matches) layout(1);
+                    start();
+                });
+                document.addEventListener('visibilitychange', start);
+
+                layout(center);
+                start();
+            }
             // --- INITIALIZATION ---
             async function init() {
+                
                 setupAuthModal();
 
                 const storedUser = localStorage.getItem('currentUser');
@@ -4003,7 +4490,7 @@
                 renderCommunityGroups();
                 setupFooter();
                 setupReveal();
-
+                setupHeroStack();
                 const initialTab = window.location.hash.substring(1) || 'home';
                 const shown = showTab(initialTab);
                 history.replaceState({ tab: shown }, '', `#${shown}`);

@@ -1,12 +1,14 @@
 package com.example.BookifyMe.model;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
 @Entity
-@Data
+@Getter
+@Setter
 @Table(
         name = "bookshelves",
         uniqueConstraints = {
@@ -33,11 +35,15 @@ public class Bookshelf {
     private LocalDateTime addedAt = LocalDateTime.now();
     private LocalDateTime updatedAt = LocalDateTime.now();
 
+    // Runs automatically whenever this entry changes (e.g. a book moves shelves)
+    @PreUpdate
+    void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
     public enum ShelfType {
         READING,
         FINISHED,
         WANTTOREAD
     }
-
-    // getters & setters
 }

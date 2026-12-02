@@ -5,8 +5,13 @@ import com.example.BookifyMe.model.Bookshelf;
 import com.example.BookifyMe.model.User;
 import com.example.BookifyMe.repository.BookRepository;
 import com.example.BookifyMe.repository.BookshelfRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Map;
@@ -50,31 +55,37 @@ public class BookshelfService {
     /* ============================
        ADD OR MOVE BOOK
        ============================ */
-    public void addOrMoveBook(
-            User user,
-            String googleBookId,
-            String shelfType
-    ) {
+    
+       public void addOrMoveBook(
+        User user,
+        String googleBookId,
+        String shelfType
+) {
+    // 1. Find the book (saved earlier when it appeared in search results)
+    Book book = bookRepository.findByGoogleBooksId(googleBookId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Book not found. Search for it again and retry."));
 
-        // 1️⃣ Find book (must already exist from GoogleBooksService)
-        Book book = bookRepository.findByGoogleBooksId(googleBookId)
-                .orElseThrow(() -> new RuntimeException("Book not found"));
-
-        // 2️⃣ Remove existing shelf entry (move logic)
-        bookshelfRepository.findByUserAndBook(user, book)
-                .ifPresent(bookshelfRepository::delete);
-
-        // 3️⃣ Create new shelf entry
-        Bookshelf shelf = new Bookshelf();
-        shelf.setUser(user);
-        shelf.setBook(book);
-        shelf.setShelfType(
-                Bookshelf.ShelfType.valueOf(shelfType.toUpperCase())
-        );
-
-        bookshelfRepository.save(shelf);
+    // 2. Work out the shelf: accepts "reading", "wantToRead", "want_to_read", "finished"...
+    Bookshelf.ShelfType type;
+    try {
+        type = Bookshelf.ShelfType.valueOf(shelfType.replaceAll("[^A-Za-z]", "").toUpperCase());
+    } catch (Exception e) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown shelf: " + shelfType);
     }
 
+    // 3. Already on a shelf? Move it. Otherwise create a new entry.
+    Bookshelf shelf = bookshelfRepository.findByUserAndBook(user, book)
+            .orElseGet(() -> {
+                Bookshelf newShelf = new Bookshelf();
+                newShelf.setUser(user);
+                newShelf.setBook(book);
+                return newShelf;
+            });
+
+    shelf.setShelfType(type);
+    bookshelfRepository.save(shelf);
+}
     /* ============================
        READING STATS
        ============================ */
