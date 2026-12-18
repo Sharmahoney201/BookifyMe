@@ -1,0 +1,392 @@
+        /* =========================================================
+           9. BROWSE
+           ========================================================= */
+        .search-bar {
+            max-width: 720px;
+        }
+
+        .search-suggestions {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            z-index: 50;
+            padding: 6px;
+            border-radius: 18px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-lg);
+            animation: dropIn .25s var(--ease);
+        }
+
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            color: var(--ink-2);
+            font-weight: 600;
+            font-size: .92rem;
+            cursor: pointer;
+            transition: background-color .2s, color .2s;
+        }
+
+        .suggestion-item i {
+            color: var(--muted);
+            font-size: .8rem;
+        }
+
+        .suggestion-item:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        /* Suggestions are buttons for keyboard accessibility; reset button chrome */
+        button.suggestion-item {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            font-family: inherit;
+            text-align: left;
+        }
+
+        .search-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            max-width: 720px;
+            margin: 20px 0 36px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: .8rem;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .filter-group select {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 40px;
+            padding: 0 38px 0 14px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%239A95BC'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd'/%3E%3C/svg%3E") no-repeat right 12px center / 16px;
+            color: var(--ink);
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color .2s;
+        }
+
+        .filter-group select:hover {
+            border-color: var(--muted);
+        }
+
+        /* =========================================================
+           10. CATEGORIES
+           ========================================================= */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+            gap: 16px;
+        }
+
+        .category-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            text-align: left;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink);
+            transition: transform .35s var(--ease), border-color .25s, box-shadow .35s;
+        }
+
+        .category-card:hover {
+            transform: translateY(-3px);
+            border-color: color-mix(in srgb, var(--tint) 55%, var(--line));
+            box-shadow: var(--shadow-md);
+        }
+
+        .category-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            font-size: 1.2rem;
+            color: var(--tint);
+            background: color-mix(in srgb, var(--tint) 15%, transparent);
+            transition: transform .45s var(--ease);
+        }
+
+        .category-card:hover .category-icon {
+            transform: rotate(-8deg) scale(1.06);
+        }
+
+        .category-name {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+
+        .category-desc {
+            display: block;
+            margin-top: 2px;
+            font-size: .86rem;
+            color: var(--muted);
+        }
+
+        /* =========================================================
+           11. MY BOOKS
+           ========================================================= */
+        .shelves {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .shelf-section {
+            padding: clamp(18px, 3vw, 28px);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            background: var(--surface);
+        }
+
+        .shelf-section .books-container {
+            grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+        }
+
+        .shelf-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .shelf-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .shelf-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: .95rem;
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .shelf-count {
+            min-width: 32px;
+            height: 28px;
+            padding: 0 10px;
+            border-radius: 999px;
+            display: grid;
+            place-items: center;
+            background: var(--bg-soft);
+            color: var(--ink-2);
+            font-weight: 800;
+            font-size: .85rem;
+        }
+
+        /* =========================================================
+           12. COMMUNITY
+           ========================================================= */
+        .community-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .stat {
+            padding: clamp(18px, 3vw, 28px);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            background: var(--surface);
+        }
+
+        .stat .stat-value {
+            font-family: var(--font-display);
+            font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+            font-weight: 600;
+            line-height: 1;
+            color: var(--primary);
+        }
+
+        .stat .stat-label {
+            margin-top: 8px;
+            color: var(--muted);
+            font-weight: 600;
+            font-size: .9rem;
+        }
+
+        .groups-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+            gap: 16px;
+        }
+
+        .group-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            background: var(--surface);
+            transition: border-color .25s;
+        }
+
+        .group-card:hover {
+            border-color: color-mix(in srgb, var(--primary) 45%, var(--line));
+        }
+
+        .group-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            font-size: 1.2rem;
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .group-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .group-info h3 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .group-info p {
+            color: var(--muted);
+            font-size: .88rem;
+        }
+
+        /* =========================================================
+           13. PROFILE
+           ========================================================= */
+        .profile-header {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            margin-bottom: 20px;
+            padding: clamp(20px, 3vw, 30px);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            background: var(--surface);
+        }
+
+        .profile-header::after {
+            content: '';
+            position: absolute;
+            right: -60px;
+            top: -70px;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: var(--glow-1);
+            filter: blur(40px);
+            pointer-events: none;
+        }
+
+        .profile-avatar {
+            width: 76px;
+            height: 76px;
+            border-radius: 24px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 45%, var(--ribbon)));
+            color: #fff;
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .profile-info {
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+        }
+
+        .profile-info h2 {
+            font-family: var(--font-display);
+            font-size: clamp(1.4rem, 3vw, 1.9rem);
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .profile-info p {
+            color: var(--muted);
+            word-break: break-all;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 22px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            background: var(--surface);
+        }
+
+        .stat-card .stat-icon {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .stat-card .stat-value {
+            font-family: var(--font-display);
+            font-size: 2.1rem;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        .stat-card .stat-label {
+            color: var(--muted);
+            font-size: .9rem;
+            font-weight: 600;
+        }
+

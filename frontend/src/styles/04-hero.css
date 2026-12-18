@@ -1,0 +1,378 @@
+        /* =========================================================
+           7. HERO
+           ========================================================= */
+        .hero {
+            position: relative;
+            isolation: isolate;
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            align-items: center;
+            gap: clamp(32px, 5vw, 64px);
+            padding: clamp(48px, 8vw, 100px) 0 clamp(40px, 6vw, 72px);
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: -40px -30vw 0;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(70px);
+        }
+
+        .blob-1 {
+            width: 480px;
+            height: 480px;
+            background: var(--glow-1);
+            top: -80px;
+            left: 22vw;
+            animation: drift 18s ease-in-out infinite alternate;
+        }
+
+        .blob-2 {
+            width: 380px;
+            height: 380px;
+            background: var(--glow-2);
+            top: 60px;
+            right: 26vw;
+            animation: drift 22s ease-in-out infinite alternate-reverse;
+        }
+
+        .hero-dots {
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
+            background-size: 22px 22px;
+            -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 35%, #000 10%, transparent 75%);
+            mask-image: radial-gradient(ellipse 60% 70% at 50% 35%, #000 10%, transparent 75%);
+        }
+
+        .hero-copy>* {
+            animation: rise .9s var(--ease) backwards;
+        }
+
+        .hero-copy>*:nth-child(2) {
+            animation-delay: .08s;
+        }
+
+        .hero-copy>*:nth-child(3) {
+            animation-delay: .16s;
+        }
+
+        .hero-copy>*:nth-child(4) {
+            animation-delay: .24s;
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(2.6rem, 5.8vw, 4.7rem);
+            font-weight: 600;
+            line-height: 1.02;
+            letter-spacing: -.03em;
+            font-variation-settings: "opsz" 144;
+            max-width: 12ch;
+        }
+
+        .hero-sub {
+            color: var(--muted);
+            font-size: clamp(1rem, 1.4vw, 1.12rem);
+            max-width: 46ch;
+            margin-top: 20px;
+        }
+
+        .search-field {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 6px 6px 18px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-md);
+            transition: border-color .25s, box-shadow .25s;
+        }
+
+        .search-field:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-soft), var(--shadow-md);
+        }
+
+        .search-field .search-icon {
+            color: var(--muted);
+            font-size: .95rem;
+        }
+
+        .search-field input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            outline: none;
+            background: transparent;
+            color: var(--ink);
+            font-size: 16px;
+            padding: 10px 4px;
+        }
+
+        .search-field input::placeholder {
+            color: var(--muted);
+        }
+
+        .hero-search {
+            margin-top: 32px;
+            max-width: 540px;
+        }
+
+        .hero-chips {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .chips-label {
+            color: var(--muted);
+            font-size: .88rem;
+            font-weight: 600;
+            margin-right: 2px;
+        }
+
+        .chip {
+            height: 34px;
+            padding: 0 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink-2);
+            font-size: .86rem;
+            font-weight: 700;
+            transition: background-color .25s, border-color .25s, color .25s, transform .25s var(--ease);
+        }
+
+        .chip:hover {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Fanned covers */
+        /* Fanned covers */
+        .hero-stack {
+            position: relative;
+            height: clamp(340px, 38vw, 470px);
+        }
+
+        .hero-stack::after {
+            content: '';
+            position: absolute;
+            left: 18%;
+            right: 18%;
+            bottom: 13%;
+            height: 28px;
+            background: radial-gradient(closest-side, var(--floor), transparent);
+            filter: blur(6px);
+            z-index: 0;
+        }
+
+        .stack-book {
+            --x: -50%;
+            --r: 0deg;
+            --lift: 0px;
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            width: clamp(140px, 16vw, 206px);
+            aspect-ratio: 2 / 3;
+            padding: 0;
+            border: 0;
+            background: none;
+            border-radius: 5px 14px 14px 5px;
+            transform: translate(var(--x), calc(-50% + var(--lift))) rotate(var(--r));
+            transform-origin: 50% 90%;
+            transition: transform .7s var(--ease), z-index 0s linear .25s;
+            animation: fanIn 1.2s var(--ease) backwards;
+        }
+
+        .stack-art {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            animation: floaty 6s ease-in-out infinite;
+            animation-delay: var(--float-delay, 0s);
+        }
+
+        .stack-art svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .stack-art::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background: linear-gradient(90deg, rgba(0, 0, 0, .3) 0, rgba(255, 255, 255, .2) 2.5%, rgba(0, 0, 0, .08) 5%, transparent 10%);
+        }
+
+        .stack-cover {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity .8s ease;
+        }
+
+        .stack-cover.loaded {
+            opacity: 1;
+        }
+
+        /* Positions in the fan (JavaScript rotates these on phones) */
+        .stack-book[data-pos="left"] {
+            --x: -84%;
+            --r: -12deg;
+            z-index: 1;
+        }
+
+        .stack-book[data-pos="center"] {
+            --x: -50%;
+            --r: 0deg;
+            z-index: 3;
+        }
+
+        .stack-book[data-pos="right"] {
+            --x: -16%;
+            --r: 12deg;
+            z-index: 2;
+        }
+
+        /* Entrance timing and float rhythm stay tied to each book */
+        .stack-book:nth-child(1) {
+            --float-delay: -2s;
+            animation-delay: .3s;
+        }
+
+        .stack-book:nth-child(2) {
+            --float-delay: 0s;
+            animation-delay: .42s;
+        }
+
+        .stack-book:nth-child(3) {
+            --float-delay: -4s;
+            animation-delay: .54s;
+        }
+
+        /* Carousel dots (shown on phones) */
+        .stack-dots {
+            position: absolute;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            display: none;
+            gap: 6px;
+        }
+
+        .stack-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--line);
+            transition: width .4s var(--ease), background-color .3s;
+        }
+
+        .stack-dots span.active {
+            width: 18px;
+            background: var(--primary);
+        }
+
+        .stack-art {
+            transition: filter .5s ease;
+        }
+
+        .stack-book:focus-visible {
+            outline: none;
+        }
+
+        .stack-book:focus-visible .stack-art {
+            outline: 3px solid var(--primary);
+            outline-offset: 4px;
+        }
+
+        .stack-label {
+            position: absolute;
+            left: 50%;
+            bottom: -34px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--ink);
+            color: var(--bg);
+            font-size: .78rem;
+            font-weight: 700;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate(-50%, 6px);
+            transition: opacity .3s, transform .3s var(--ease);
+        }
+
+        .stack-book:hover .stack-label,
+        .stack-book:focus-visible .stack-label {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .stack-hint {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            text-align: center;
+            color: var(--muted);
+            font-size: .85rem;
+            font-weight: 600;
+        }
+
+        @media (hover: hover) {
+            .hero-stack:hover .stack-book[data-pos="left"] {
+                --x: -100%;
+                --r: -17deg;
+            }
+
+            .hero-stack:hover .stack-book[data-pos="right"] {
+                --x: 0%;
+                --r: 17deg;
+            }
+
+            .stack-book:hover {
+                --lift: -18px;
+                z-index: 4;
+            }
+        }
+
+        @keyframes floaty {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+

@@ -5,6 +5,7 @@ import com.example.BookifyMe.repository.BookRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
@@ -14,6 +15,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -100,12 +102,11 @@ public class GoogleBooksService {
 
         if (ids.isEmpty()) return;
 
-        Set<String> alreadySaved;
+        Map<String, Book> savedById;
         try {
             // One query for all books instead of one per book
-            alreadySaved = bookRepository.findByGoogleBooksIdIn(ids).stream()
-                    .map(Book::getGoogleBooksId)
-                    .collect(Collectors.toCollection(HashSet::new));
+            savedById = bookRepository.findByGoogleBooksIdIn(ids).stream()
+                    .collect(Collectors.toMap(Book::getGoogleBooksId, Function.identity(), (a, b) -> a));
         } catch (Exception e) {
             log.warn("Could not check cached books: {}", e.getMessage());
             return;
@@ -113,11 +114,28 @@ public class GoogleBooksService {
 
         for (Map<String, Object> item : items) {
             String id = (String) item.get("id");
-            if (id == null || alreadySaved.contains(id)) continue;
+            if (id == null) continue;
+
+            Book existing = savedById.get(id);
+            if (existing != null) {
+                // Backfill preview metadata for books that were cached before those fields existed.
+                if (existing.applyGoogleMetadata(item)) {
+                    try {
+                        bookRepository.save(existing);
+                    } catch (Exception e) {
+                        log.debug("Could not backfill metadata for book {}: {}", id, e.getMessage());
+                    }
+                }
+                continue;
+            }
 
             try {
-                bookRepository.save(Book.fromGoogleBooks(item));
-                alreadySaved.add(id); // guards against duplicates in the same response
+                Book book = Book.fromGoogleBooks(item);
+                bookRepository.saveAndFlush(book);
+                savedById.put(id, book); // also guards against duplicates within the same response
+            } catch (DataIntegrityViolationException e) {
+                // A concurrent request cached the same book first - harmless, skip it quietly.
+                log.debug("Book {} was already cached by another request", id);
             } catch (Exception e) {
                 log.warn("Could not cache book {}: {}", id, e.getMessage());
             }

@@ -2,6 +2,7 @@ package com.example.BookifyMe.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -29,29 +30,39 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
+                .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
 
-                        // ✅ PUBLIC ENDPOINTS
+                        // PUBLIC ENDPOINTS
                         .requestMatchers(
                                 "/",
                                 "/index.html",
+                                "/favicon.ico",
+                                "/images/**",
+                                "/assets/**",
                                 "/error",
                                 "/api/auth/**",
-                                "/api/books/search"   // 👈 THIS IS THE KEY FIX
+                                "/api/books/search"
                         ).permitAll()
 
-                        // 🔐 PROTECTED ENDPOINTS
+                        // PROTECTED ENDPOINTS
                         .requestMatchers(
                                 "/api/bookshelf/**",
                                 "/api/stats/**",
-                                "/api/community/**"
+                                "/api/community/**",
+                                "/api/users/**",
+                                "/api/books/*/preview",
+                                "/api/recommendations/sync",
+                                "/api/recommendations/health",
+                                "/api/recommendations/home",
+                                "/api/recommendations/for-you"
                         ).authenticated()
 
-                        // fallback
+                        // fallback: anything not explicitly listed stays public
                         .anyRequest().permitAll()
                 )
                 .addFilterBefore(

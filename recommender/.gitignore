@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# artifacts/ (~16 MB) is intentionally tracked: it is required at runtime and
+# included in the Docker image for hosted deployment.
+*.zip

@@ -1,0 +1,12 @@
+/* BookifyMe global styles, split by section for maintainability. */
+@import "./01-tokens.css";
+@import "./02-base.css";
+@import "./03-layout.css";
+@import "./04-hero.css";
+@import "./05-books.css";
+@import "./06-pages.css";
+@import "./07-overlays.css";
+@import "./08-footer.css";
+@import "./09-animations.css";
+@import "./10-responsive.css";
+@import "./11-recommendations.css";
