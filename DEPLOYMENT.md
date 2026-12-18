@@ -4,7 +4,7 @@ BookifyMe runs as three services plus a database:
 
 ```mermaid
 flowchart LR
-    U["Browser<br/>React app<br/>(Vercel / Netlify)"] -->|"HTTPS /api/*<br/>Authorization: Bearer JWT"| J["Spring Boot API<br/>(Render, Docker)"]
+    U["Browser<br/>React app<br/>(Render Static Site / Vercel / Netlify)"] -->|"HTTPS /api/*<br/>Authorization: Bearer JWT"| J["Spring Boot API<br/>(Render, Docker)"]
     J -->|"JPA / Hibernate"| D[("Neon PostgreSQL")]
     J -->|"HTTPS + X-Internal-Key"| P["Python recommender<br/>(FastAPI, Render Docker)"]
     J -->|"HTTPS + API key"| G["Google Books API"]
@@ -19,7 +19,7 @@ flowchart LR
 ## 0. Prerequisites
 
 - The repository pushed to GitHub (`dev` or `prod` branch — see the branching workflow in `README.md`).
-- Accounts on [Neon](https://neon.com), [Render](https://render.com) and [Vercel](https://vercel.com) (Netlify works too).
+- Accounts on [Neon](https://neon.com) and [Render](https://render.com) — that is all you need if the React app is hosted as a Render Static Site. Vercel/Netlify are optional alternatives for the frontend.
 - Three secrets:
   - a Google Books API key,
   - a JWT secret (64+ random characters),
@@ -137,32 +137,30 @@ Generate a random key (PowerShell):
 
 ---
 
-## 4. Deploy the React frontend (Vercel or Netlify)
+## 4. Deploy the React frontend (Render Static Site)
 
-The frontend is a static Vite build and uses **HashRouter** (`/#/browse`, `/#/for-you`, ...), so no SPA rewrite rules are required.
+The frontend is a static Vite build and uses **HashRouter** (`/#/browse`, `/#/for-you`, ...), so no SPA rewrite rules are required. A Render **Static Site** is free, served from a CDN, and does not spin down.
 
-### Vercel
-
-1. **Add New → Project** → import the repository.
+1. On [render.com](https://render.com): **New → Static Site** → select the same repository.
 2. Settings:
-   - **Root Directory**: `frontend`
-   - **Framework Preset**: Vite
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-3. Environment variable (Production, and Preview if you want):
+
+   | Setting | Value |
+   |---|---|
+   | **Name** | e.g. `bookifyme-web` |
+   | **Branch** | `prod` (or `dev` if that is your live branch) |
+   | **Root Directory** | `frontend` |
+   | **Build Command** | `npm run build` |
+   | **Publish Directory** | `dist` |
+
+3. Environment variable:
 
    | Key | Value |
    |---|---|
    | `VITE_API_BASE_URL` | `https://<java-host>/api` |
 
-4. Deploy. `VITE_API_BASE_URL` is baked in at build time — after changing it (or the backend URL), trigger a new deployment.
+4. Click **Create Static Site**. The first build takes about a minute and gives you `https://<frontend-host>`.
 
-### Netlify
-
-- **Base directory**: `frontend`
-- **Build command**: `npm run build`
-- **Publish directory**: `frontend/dist`
-- Environment variable: `VITE_API_BASE_URL=https://<java-host>/api`
+`VITE_API_BASE_URL` is baked in at build time — after changing it (or the backend URL), use **Manual Deploy → Deploy latest commit** (or clear the build cache and deploy) on the static site. Render's current default Node.js version (24.x) works with Vite 8; if your service was created on an older default, set `NODE_VERSION=24.24.0`.
 
 ### Finish CORS on the Java service
 
@@ -173,6 +171,19 @@ CORS_ALLOWED_ORIGINS=https://<frontend-host>
 ```
 
 Use the exact origin (scheme + host, **no trailing slash**). Multiple origins are comma-separated; wildcard patterns such as `https://*-your-team.vercel.app` also work for preview deployments. Save — Render restarts the service automatically.
+
+### Alternative: Vercel or Netlify
+
+<details>
+<summary>Host the frontend outside Render</summary>
+
+**Vercel:** **Add New → Project** → import the repository; Root Directory `frontend`, Framework Preset Vite, Build Command `npm run build`, Output Directory `dist`; add the environment variable `VITE_API_BASE_URL=https://<java-host>/api`; deploy.
+
+**Netlify:** Base directory `frontend`, Build command `npm run build`, Publish directory `frontend/dist`; add `VITE_API_BASE_URL=https://<java-host>/api`.
+
+Then set `CORS_ALLOWED_ORIGINS` on the Java service to that site's origin, as above.
+
+</details>
 
 ---
 
@@ -210,7 +221,8 @@ Get a JWT with `POST https://<java-host>/api/auth/login` (`{"email":"...","passw
 
 | Service | What to expect |
 |---|---|
-| **Render (Java + Python)** | Sleep after ~15 minutes without traffic; the next request wakes them in about a minute. Java has its own ~50 s cold start on top. |
+| **Render web services (Java + Python)** | Sleep after ~15 minutes without traffic; the next request wakes them in about a minute. Java has its own ~50 s cold start on top. Free plans include **750 instance hours per workspace per month**, shared by all free web services. |
+| **Render Static Site (React)** | Free, CDN-served, never sleeps. |
 | **Neon** | Pauses after 5 minutes of inactivity and wakes in a few seconds. The Java pool is kept small and recycles idle connections. |
 | **Google Books** | Daily request quota (usually 1,000/day). Java caches hydrated books in the database. |
 
@@ -224,7 +236,7 @@ How to re-sync after Python wakes:
 
 Java's sync timeout is 30 s. If Python is still waking, a manual sync can return `503` — wait for `/health` to answer `200`, then retry.
 
-If you want to reduce cold starts on free tiers, ping the Java `/` URL and the Python `/health` URL every 10–15 minutes with an external cron (e.g. UptimeRobot or cron-job.org).
+If you want to reduce cold starts on free tiers, ping the Java `/` URL and the Python `/health` URL every 10–15 minutes with an external cron (e.g. UptimeRobot or cron-job.org). Keep the **750 instance hours per month** limit in mind: keeping two free web services awake around the clock would need ~1,460 hours, so either ping only one, expect occasional sleep, or upgrade a service.
 
 ---
 
@@ -272,6 +284,9 @@ Note: the recommender image runs as a non-root user (`uid 10001`) and must be ab
 | Home / For You always show “Popular picks to get you started…” | Java can't reach Python or the catalog is empty: check `RECOMMENDER_BASE_URL`, Python `/health` (`catalog_books`), key match, and Java logs (`Recommender call ... failed`, `Recommender sync ... skipped`) |
 | `POST /api/recommendations/sync` returns `503` | Python is unreachable, cold-starting, or the key is wrong. Wait for `/health` → `200`, confirm `RECOMMENDER_INTERNAL_KEY == INTERNAL_API_KEY`, then retry |
 | Python logs startup warning about `INTERNAL_API_KEY` | Set `INTERNAL_API_KEY` on the Python service — otherwise `/internal/*` accepts any caller |
+| Python crashes with `ValueError: Unknown level: ''` | An empty `LOG_LEVEL` env var was set on Render. Delete it or set it to `INFO` (new code also treats blank values as `INFO`) |
 | Python container exits right after start | Check logs; the server listens on `$PORT` (injected by the host). Locally default is 8000 |
 | Sync matches few books | Normal: only titles that fuzzy-match the Book-Crossing artifacts (`match_rate` in the sync stats) get personalised results; the rest use fallbacks |
+| Static Site build fails / publish directory missing | Root Directory must be `frontend`, Build Command `npm run build`, Publish Directory `dist`; check the build log for the Node version |
+| Free web service suspended mid-month | The workspace used its 750 free instance hours; they reset at the start of the next month, or upgrade the service |
 | Users get signed out after a backend deploy | `JWT_SECRET` changed; existing tokens are invalid. Set it once and keep it stable |
