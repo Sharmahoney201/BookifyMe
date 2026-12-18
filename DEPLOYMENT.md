@@ -39,17 +39,32 @@ Generate a random key (PowerShell):
 ## 1. Create the Neon PostgreSQL database
 
 1. Sign up at [neon.com](https://neon.com) and create a project in the region closest to you (e.g. **AWS Asia Pacific 1 (Singapore)**).
-2. Open **Connect**, keep **Connection pooling off**, and copy the connection string:
+2. Open **Connect**, keep **Connection pooling off**, and copy the connection string. It looks like this — `USER`, `PASSWORD` and `HOST` are **placeholders**, your real string has actual values:
    ```
    postgresql://USER:PASSWORD@HOST/neondb?sslmode=require&channel_binding=require
    ```
-3. Split it into three values:
+3. Split it into three values (add `jdbc:`, drop `USER:PASSWORD@` and `&channel_binding=require`):
 
    | Variable | Value |
    |---|---|
-   | `DB_URL` | `jdbc:postgresql://HOST/neondb?sslmode=require` (add `jdbc:`, remove `USER:PASSWORD@` and `&channel_binding=require`) |
-   | `DB_USERNAME` | `USER` |
-   | `DB_PASSWORD` | `PASSWORD` |
+   | `DB_URL` | `jdbc:postgresql://<your-neon-host>/neondb?sslmode=require` |
+   | `DB_USERNAME` | `<your-neon-user>` |
+   | `DB_PASSWORD` | `<your-neon-password>` |
+
+   Paste your Neon string into this PowerShell helper to get the exact values (it URL-decodes the password):
+
+   ```powershell
+   $neon = "postgresql://USER:PASSWORD@HOST/neondb?sslmode=require&channel_binding=require"  # <- paste your real string
+   $u = [uri]$neon
+   $user = [uri]::UnescapeDataString($u.UserInfo.Split(':')[0])
+   $pass = [uri]::UnescapeDataString($u.UserInfo.Split(':',2)[1])
+   "DB_URL      = jdbc:postgresql://$($u.Host)$($u.AbsolutePath)?sslmode=require"
+   "DB_USERNAME = $user"
+   "DB_PASSWORD = $pass"
+   ```
+
+   > [!WARNING]
+   > Do not leave `HOST`, `USER` or `PASSWORD` in the Render environment — the app will crash with `java.net.UnknownHostException: HOST`.
 
 ---
 
@@ -285,6 +300,9 @@ Note: the recommender image runs as a non-root user (`uid 10001`) and must be ab
 | `POST /api/recommendations/sync` returns `503` | Python is unreachable, cold-starting, or the key is wrong. Wait for `/health` → `200`, confirm `RECOMMENDER_INTERNAL_KEY == INTERNAL_API_KEY`, then retry |
 | Python logs startup warning about `INTERNAL_API_KEY` | Set `INTERNAL_API_KEY` on the Python service — otherwise `/internal/*` accepts any caller |
 | Python crashes with `ValueError: Unknown level: ''` | An empty `LOG_LEVEL` env var was set on Render. Delete it or set it to `INFO` (new code also treats blank values as `INFO`) |
+| Java exits with `UnknownHostException: HOST` / `Unable to obtain isolated JDBC connection` | `DB_URL` still contains the guide's placeholder. Replace it with your real Neon host: `jdbc:postgresql://<your-host>/neondb?sslmode=require`, and set the real `DB_USERNAME` / `DB_PASSWORD` (see step 1) |
+| Java exits with `password authentication failed` / `database "..." does not exist` | Wrong `DB_USERNAME`/`DB_PASSWORD` (URL-decode special characters) or the database name in `DB_URL` doesn't match your Neon project (`neondb` by default) |
+| Java exits with `The connection attempt failed` but the host resolves | Neon is paused/deleted or the project's IP allow-list blocks Render. Open the Neon SQL editor once to wake it, and allow all IPs (Neon has no fixed egress IPs on free plans) |
 | Python container exits right after start | Check logs; the server listens on `$PORT` (injected by the host). Locally default is 8000 |
 | Sync matches few books | Normal: only titles that fuzzy-match the Book-Crossing artifacts (`match_rate` in the sync stats) get personalised results; the rest use fallbacks |
 | Static Site build fails / publish directory missing | Root Directory must be `frontend`, Build Command `npm run build`, Publish Directory `dist`; check the build log for the Node version |
