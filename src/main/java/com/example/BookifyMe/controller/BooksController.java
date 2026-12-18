@@ -19,8 +19,11 @@ public class BooksController {
     @GetMapping("/search")
     public Map<String, Object> searchBooks(
             @RequestParam String q,
-            @RequestParam(defaultValue = "20") int limit
+            @RequestParam(defaultValue = "20") int limit,
+            @RequestParam(required = false) String orderBy,
+            @RequestParam(required = false) String printType,
+            @RequestParam(required = false) String langRestrict
     ) {
-        return googleBooksService.searchBooks(q, limit);
+        return googleBooksService.searchBooks(q, limit, orderBy, printType, langRestrict);
     }
 }

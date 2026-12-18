@@ -48,7 +48,7 @@ Search millions of titles, keep your shelves in one place, and pick up right whe
 
 ## About
 
-BookifyMe is a full-stack reading companion built with **Spring Boot** and a hand-crafted **vanilla JavaScript** frontend. It uses the Google Books API to search millions of titles, lets readers sort books onto personal shelves, and keeps simple stats about their reading, in a responsive interface with light and dark themes.
+BookifyMe is a full-stack reading companion with a **React** frontend, a **Spring Boot** API, and a **Python recommender** that combines content-based and collaborative filtering. It uses the Google Books API to search millions of titles, lets readers sort books onto personal shelves, and serves personalised recommendations in a responsive interface with light and dark themes.
 
 ## Features
 
@@ -60,6 +60,7 @@ BookifyMe is a full-stack reading companion built with **Spring Boot** and a han
 | 📈 **Reading stats** | Books read, pages read and genres explored |
 | 🔐 **Accounts** | Register and sign in, secured with JWT |
 | 🌗 **Light & dark themes** | Follows the device setting on first visit and remembers the reader's choice |
+| ✨ **Recommendations** | Personalised *Recommended for you* row and **For you** page, genre onboarding / tuning, and *More like this* in the book preview — with popular/trending fallbacks when the recommender is offline |
 | 📱 **Responsive** | Designed for phones, tablets and desktops, with swipeable book rows and bottom-sheet dialogs on mobile |
 | ♿ **Accessible** | Keyboard focus styles, screen-reader labels, and reduced-motion support |
 
@@ -68,21 +69,24 @@ BookifyMe is a full-stack reading companion built with **Spring Boot** and a han
 | Layer | Technology |
 |---|---|
 | **Backend** | Java 17 · Spring Boot 4 · Spring Security (JWT) · Spring Data JPA / Hibernate |
+| **Recommender** | Python · FastAPI · content-based + collaborative-filtering artifacts (Book-Crossing, validated in Colab) |
 | **Database** | SQLite for local development · PostgreSQL on [Neon](https://neon.com) in production |
-| **Frontend** | HTML · CSS · vanilla JavaScript (served by Spring Boot) · Fraunces & Manrope fonts · Font Awesome |
+| **Frontend** | React 19 · Vite · React Router (HashRouter) · Fraunces & Manrope fonts · Font Awesome |
 | **Book data** | [Google Books API](https://developers.google.com/books) |
-| **Hosting** | [Render](https://render.com) (Docker) + Neon, both on free plans |
+| **Hosting** | [Render](https://render.com) (Java + Python, Docker) + Neon + Vercel/Netlify (React), all on free plans |
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    U["Browser<br/>(index.html)"] -->|"/api/* requests"| S["Spring Boot API"]
+    U["Browser<br/>(React app)"] -->|"/api/* requests"| S["Spring Boot API"]
     S -->|"JPA / Hibernate"| D[("PostgreSQL (prod)<br/>SQLite (local)")]
+    S -->|"HTTPS + X-Internal-Key"| R["Python recommender<br/>(FastAPI)"]
     S -->|"HTTPS + API key"| G["Google Books API"]
 ```
 
-- The browser only ever talks to **your own backend**. The Google API key lives on the server and is never sent to visitors.
+- The browser only ever talks to **your own Java backend**. The Google API key and the internal recommender key live on the server and are never sent to visitors.
+- The **Python recommender** is called only by Java (never by the browser). If it is down or cold-starting, Java falls back to popular books / Google Books trending so the UI keeps working.
 - Search results are cached in the database, so books that are added to shelves can be looked up quickly later.
 
 ## Project structure
@@ -90,20 +94,22 @@ flowchart LR
 ```
 BookifyMe/
 ├── src/main/java/com/example/BookifyMe/
-│   ├── controller/          REST endpoints
+│   ├── controller/          REST endpoints (auth, books, bookshelf)
 │   ├── model/               JPA entities
 │   ├── repository/          Spring Data repositories
-│   ├── security/            JWT filter and token service
+│   ├── recommendation/      Recommendations, interactions, genre preferences, snapshot sync
+│   ├── security/            JWT filter, token service, CORS
 │   └── service/             Business logic and the Google Books client
 ├── src/main/resources/
-│   ├── static/
-│   │   ├── index.html                 The whole frontend
-│   │   └── images/                    Logo and other images
-│   ├── application.properties         Shared settings (no secrets)
-│   └── application-prod.properties    Production database settings
-├── secrets.example.properties         Template for your local secrets
-├── Dockerfile                         Used by Render to build the app
+│   ├── static/              Legacy bundled page (index.html) + images
+│   ├── application.properties       Shared settings (no secrets)
+│   └── application-prod.properties  Production database + recommender settings
+├── frontend/                React 19 + Vite app (see frontend/README.md)
+├── recommender/             Python FastAPI recommender, artifacts, Dockerfile
+├── DEPLOYMENT.md            Hosted deployment guide + smoke checklist
+├── Dockerfile               Used by Render to build the Java API
 ├── .dockerignore
+├── secrets.example.properties         Template for your local secrets
 └── pom.xml
 ```
 
@@ -231,6 +237,29 @@ mvn spring-boot:run
 These variables last only for that terminal window. A new window goes back to SQLite.
 </details>
 
+### Optional: run the Python recommender and React frontend
+
+The modern UI lives in `frontend/` and the recommender in `recommender/`. Run all three in separate terminals from the project root:
+
+```powershell
+# Terminal 1 — Python recommender (:8000), internal only
+cd recommender
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# Terminal 2 — Spring Boot API (:8081)
+.\mvnw.cmd spring-boot:run
+
+# Terminal 3 — React dev server (:5173, proxies /api to :8081)
+cd frontend
+npm install
+npm run dev
+```
+
+Open **http://localhost:5173** for the React app. Everything still works if the recommender isn't running: recommendation rows fall back to popular books. See `frontend/README.md` and `recommender/README.md` for details.
+
 ---
 
 ## Configuration reference
@@ -247,6 +276,12 @@ Every setting can be supplied as an **environment variable** (production) or, lo
 | `DB_URL` | `spring.datasource.url` | Prod | JDBC URL, e.g. `jdbc:postgresql://host/neondb?sslmode=require` |
 | `DB_USERNAME` | `spring.datasource.username` | Prod | Database user |
 | `DB_PASSWORD` | `spring.datasource.password` | Prod | Database password |
+| `CORS_ALLOWED_ORIGINS` | `app.cors.allowed-origins` | Prod | Comma-separated frontend origins allowed to call the API, e.g. `https://bookifyme.vercel.app`. Default `*` (fine for local dev) |
+| `RECOMMENDER_BASE_URL` | `recommender.base-url` | | Python recommender base URL. Default `http://localhost:8000` |
+| `RECOMMENDER_INTERNAL_KEY` | `recommender.internal-key` | Prod | Shared secret sent as `X-Internal-Key`. Must match the Python service's `INTERNAL_API_KEY`. Default locally `dev-secret-change-me`, empty in `prod` |
+| `RECOMMENDER_SYNC_ON_STARTUP` | `recommender.sync-on-startup` | | Push a catalog + signals snapshot to the recommender on boot. Default `true` |
+| `RECOMMENDER_CONNECT_TIMEOUT`, `RECOMMENDER_READ_TIMEOUT`, `RECOMMENDER_SYNC_READ_TIMEOUT`, `RECOMMENDER_CACHE_TTL` | `recommender.*` | | Optional tuning. Defaults: `1500ms`, `4000ms`, `30000ms`, `300s` |
+| `VITE_API_BASE_URL` | Frontend build env (`frontend/.env`) | | Base URL for frontend API calls. `/api` with the Vite dev proxy; `https://<java-host>/api` for hosted builds (baked at build time) |
 
 ---
 
@@ -295,20 +330,21 @@ Pushing to `dev` or `main` never changes the live site. Only `prod` does.
 
 ## Deploy for free
 
-The app runs on **Render's** free web service, and the data lives in a free **Neon** PostgreSQL database.
+The whole stack runs on free tiers:
+
+| Piece | Host | Notes |
+|---|---|---|
+| React app | Vercel or Netlify | Static Vite build; `VITE_API_BASE_URL=https://<java-host>/api` |
+| Java API | Render (Docker) | `SPRING_PROFILES_ACTIVE=prod`, root `Dockerfile` |
+| Python recommender | Render (Docker) | Root directory `recommender`, health check `/health` |
+| PostgreSQL | Neon | Needed because Render's free disk is wiped on every restart |
 
 > [!NOTE]
-> Render's free plan wipes its disk on every restart, so SQLite can't be used there. That's why production uses Neon.
+> **Full step-by-step instructions, environment matrix, smoke checklist and troubleshooting live in [`DEPLOYMENT.md`](DEPLOYMENT.md).**
 
-### 1. Create the database on Neon
+### Quick version
 
-1. Sign up at [neon.com](https://neon.com) and create a project. Pick the region closest to your users, for example **AWS Asia Pacific 1 (Singapore)**.
-2. Leave only **Postgres database** enabled.
-3. Open **Connect**, keep **Connection pooling off**, and copy the connection string:
-   ```
-   postgresql://USER:PASSWORD@HOST/neondb?sslmode=require&channel_binding=require
-   ```
-4. Split it into three values:
+1. **Create the database on Neon** — copy the connection string and split it into three values:
 
    | Variable | Value |
    |---|---|
@@ -316,38 +352,29 @@ The app runs on **Render's** free web service, and the data lives in a free **Ne
    | `DB_USERNAME` | `USER` |
    | `DB_PASSWORD` | `PASSWORD` |
 
-### 2. Deploy the `prod` branch on Render
-
-1. Sign in at [render.com](https://render.com) with GitHub → **New → Web Service** → select this repository.
-2. Settings:
-
-   | Setting | Value |
-   |---|---|
-   | **Branch** | `prod` |
-   | **Language** | Docker |
-   | **Region** | Same as your Neon database (e.g. Singapore) |
-   | **Instance type** | Free |
-
-3. Add **Environment Variables**:
+2. **Deploy the Python recommender on Render** — **New → Web Service** → this repository. Root Directory `recommender`, Runtime Docker, Health Check Path `/health`, region same as Neon, Free instance. Environment: `INTERNAL_API_KEY` (long random secret). It starts with `catalog_books: 0` until Java syncs.
+3. **Deploy the Java API on Render** — branch `prod`, Runtime Docker (root `Dockerfile`). Environment:
 
    | Key | Value |
    |---|---|
    | `SPRING_PROFILES_ACTIVE` | `prod` |
-   | `DB_URL` | from step 1 |
-   | `DB_USERNAME` | from step 1 |
-   | `DB_PASSWORD` | from step 1 |
+   | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | from step 1 |
    | `GOOGLE_BOOKS_API_KEY` | your Google key |
    | `JWT_SECRET` | a **newly generated** secret (don't reuse your local one) |
+   | `RECOMMENDER_BASE_URL` | `https://<python-host>` |
+   | `RECOMMENDER_INTERNAL_KEY` | the same value as Python `INTERNAL_API_KEY` |
+   | `CORS_ALLOWED_ORIGINS` | `https://<frontend-host>` (set after step 4, then redeploy/restart) |
 
-4. Click **Create Web Service**. The first build takes 5–10 minutes. It's live when the log shows `Started BookifyMeApplication`.
+4. **Deploy the React frontend on Vercel (or Netlify)** — Root Directory `frontend`, build `npm run build`, output `dist`, environment `VITE_API_BASE_URL=https://<java-host>/api`. The app uses HashRouter, so no rewrite rules are needed.
 
-From then on, every push to `prod` redeploys the site automatically.
+From then on, every push to `prod` redeploys the Java API automatically (and the other services if they track `prod` too).
 
 ### Free plan behaviour
 
 | Service | What to expect |
 |---|---|
 | **Render** | Sleeps after 15 minutes without visitors; the next visit wakes it in about a minute |
+| **Python recommender** | Cold starts with an empty catalog (`catalog_books: 0`) until Java syncs again; meanwhile recommendations fall back to popularity/trending |
 | **Neon** | Pauses after 5 minutes of inactivity and wakes in a few seconds. 1 GB storage per project |
 | **Google Books** | Daily request quota (usually 1,000/day). Resets every day, never billed |
 
@@ -363,9 +390,17 @@ From then on, every push to `prod` redeploys the site automatically.
 | `GET` | `/api/bookshelf` | 🔒 | The signed-in user's shelves |
 | `POST` | `/api/bookshelf/add` | 🔒 | Add or move a book: `{ "book_id", "shelf_type" }` |
 | `GET` | `/api/bookshelf/stats` | 🔒 | Reading stats |
-| `GET` | `/api/config` | | Frontend configuration |
+| `POST` | `/api/books/{googleBookId}/preview` | 🔒 | Record a preview-open signal (deduped per book per 24 h) |
+| `GET` | `/api/users/me/genres` | 🔒 | Favourite genres: `{ "genres": [...], "onboardingDone": bool }` |
+| `PUT` | `/api/users/me/genres` | 🔒 | Update genres / onboarding: `{ "genres"?, "onboardingDone"? }` |
+| `GET` | `/api/recommendations/popular?limit=…` | | Popular books (public fallback feed) |
+| `GET` | `/api/recommendations/similar/{googleBookId}?limit=…` | | “More like this” for a book |
+| `GET` | `/api/recommendations/home?limit=…` | 🔒 | Personalised Home feed (falls back to popular/trending) |
+| `GET` | `/api/recommendations/for-you?limit=…` | 🔒 | Personalised For You feed |
+| `POST` | `/api/recommendations/sync` | 🔒 | Push a catalog + signals snapshot to the recommender |
+| `GET` | `/api/recommendations/health` | 🔒 | Recommender health as seen by Java |
 
-🔒 Send the header `Authorization: Bearer <token>`.
+🔒 Send the header `Authorization: Bearer <token>`. The Python recommender exposes `GET /health` and `X-Internal-Key`-protected `/internal/sync`, `/internal/recommend`, `/internal/similar` — see `recommender/README.md`.
 
 ---
 
@@ -375,6 +410,8 @@ From then on, every push to `prod` redeploys the site automatically.
 - **The Google key stays on the server.** The browser calls this app's own `/api/books/search`; only the backend talks to Google. API error logs mask the key.
 - **The key is locked down.** It's restricted to the Books API, and the Google Cloud project has no billing, so even a leaked key can't cost money.
 - **Passwords and tokens.** Users sign in with JWTs signed by `jwt.secret.key`. Use a separate, long, random secret for each environment.
+- **The recommender is internal.** The browser never calls Python directly. `/internal/*` requires the shared `X-Internal-Key`, and Java only talks to it from the server. If it is unreachable, Java degrades to popularity/trending fallbacks.
+- **CORS is allow-listed in production.** Set `CORS_ALLOWED_ORIGINS` to the deployed frontend origin(s); the default `*` is meant for local development only.
 
 > [!WARNING]
 > If a key or password is ever committed or shared publicly, **replace it**: create a new Google key and delete the old one, generate a new JWT secret, and reset the Neon password. Git history keeps old versions of files.
@@ -392,6 +429,9 @@ From then on, every push to `prod` redeploys the site automatically.
 | Code changes don't seem to apply | Rebuild from scratch: `mvn clean spring-boot:run` |
 | Sign-in fails | Make sure `jwt.secret.key` is set and long (64+ characters) |
 | Old logo, icon or covers still showing | Hard refresh with `Ctrl + Shift + R`, or open the site in a private window |
+| Recommendation rows show “Popular picks…” / no “More like this” | The recommender is down, cold-starting, or the key is wrong. Check `GET /api/recommendations/health` (signed in) or Python `GET /health`, then `POST /api/recommendations/sync`. See [`DEPLOYMENT.md`](DEPLOYMENT.md) |
+| Browser CORS error after deploying the React app | Set `CORS_ALLOWED_ORIGINS` to the exact frontend origin (no trailing slash) and restart/redeploy the Java service |
+| Old page showing at the live URL | The React app is hosted separately (Vercel/Netlify); Spring Boot still serves the legacy `static/index.html` at its own `/` |
 
 ---
 

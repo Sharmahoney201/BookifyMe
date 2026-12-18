@@ -1,0 +1,146 @@
+        /* =========================================================
+           16. FOOTER
+           ========================================================= */
+        .site-footer {
+            position: relative;
+            overflow: hidden;
+            margin-top: clamp(64px, 9vw, 120px);
+            padding-top: clamp(48px, 7vw, 80px);
+            border-radius: 28px 28px 0 0;
+            color: var(--footer-muted);
+            background:
+                radial-gradient(70% 55% at 50% 118%, color-mix(in srgb, var(--primary) 42%, transparent), transparent 70%),
+                var(--footer-bg);
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr 1fr;
+            gap: clamp(28px, 4vw, 48px);
+        }
+
+        .footer-brand .brand {
+            color: var(--footer-ink);
+        }
+
+        .footer-brand p {
+            margin-top: 16px;
+            max-width: 36ch;
+            font-size: .95rem;
+            line-height: 1.7;
+        }
+
+        .footer-col h3 {
+            margin-bottom: 14px;
+            color: var(--footer-ink);
+            font-size: .95rem;
+            font-weight: 700;
+        }
+
+        .footer-col a {
+            display: block;
+            width: fit-content;
+            padding: 5px 0;
+            color: var(--footer-muted);
+            font-size: .95rem;
+            text-decoration: none;
+            background: linear-gradient(currentColor, currentColor) 0 calc(100% - 3px) / 0 1px no-repeat;
+            transition: background-size .45s var(--ease), color .25s;
+        }
+
+        .footer-col a:hover {
+            color: var(--footer-ink);
+            background-size: 100% 1px;
+        }
+
+        .footer-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: clamp(36px, 5vw, 56px);
+            padding-top: 22px;
+            border-top: 1px solid var(--footer-line);
+            font-size: .86rem;
+        }
+
+        .footer-bottom-links {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .back-to-top {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--footer-line);
+            background: transparent;
+            color: var(--footer-ink);
+            transition: background-color .25s, border-color .25s, transform .35s var(--ease);
+        }
+
+        .back-to-top:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        /* Giant half-faded wordmark */
+        .footer-wordmark {
+            height: clamp(56px, 9.6vw, 168px);
+            margin-top: clamp(20px, 4vw, 40px);
+            overflow: hidden;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .footer-wordmark span {
+            display: block;
+            text-align: center;
+            white-space: nowrap;
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: clamp(4rem, 17vw, 17rem);
+            line-height: .82;
+            letter-spacing: -.045em;
+            font-variation-settings: "opsz" 144;
+            background: linear-gradient(100deg,
+                    var(--footer-ink) 0%,
+                    color-mix(in srgb, var(--primary) 70%, var(--footer-ink)) 38%,
+                    var(--ribbon) 52%,
+                    color-mix(in srgb, var(--primary) 70%, var(--footer-ink)) 66%,
+                    var(--footer-ink) 100%);
+            background-size: 250% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-mask-image: linear-gradient(to bottom, #000 5%, rgba(0, 0, 0, .45) 45%, transparent 78%);
+            mask-image: linear-gradient(to bottom, #000 5%, rgba(0, 0, 0, .45) 45%, transparent 78%);
+            transform: translateY(45%);
+            opacity: 0;
+            transition: transform 1.6s var(--ease), opacity 1.2s ease;
+            animation: sheen 10s ease-in-out infinite alternate;
+        }
+
+        .footer-wordmark.is-visible span {
+            transform: translateY(0);
+            opacity: .95;
+        }
+
+        /* Scroll reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity .8s var(--ease) var(--d, 0s), transform .8s var(--ease) var(--d, 0s);
+        }
+
+        .reveal.is-visible {
+            opacity: 1;
+            transform: none;
+        }
+

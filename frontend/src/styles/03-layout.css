@@ -1,0 +1,364 @@
+        /* =========================================================
+           4. HEADER
+           ========================================================= */
+        .site-header {
+            position: fixed;
+            inset: 0 0 auto 0;
+            height: var(--header-h);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            background: color-mix(in srgb, var(--bg) 80%, transparent);
+            -webkit-backdrop-filter: saturate(160%) blur(14px);
+            backdrop-filter: saturate(160%) blur(14px);
+            border-bottom: 1px solid transparent;
+            transition: border-color .3s, box-shadow .3s;
+        }
+
+        .site-header.is-scrolled {
+            border-bottom-color: var(--line);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .header-left,
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        #menu-toggle {
+            display: none;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.4rem;
+            letter-spacing: -.015em;
+            color: var(--ink);
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            position: relative;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            background: var(--primary);
+            color: var(--primary-ink);
+            font-size: .9rem;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        /* The bookmark ribbon: the brand's signature detail */
+        .brand-mark::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 6px;
+            width: 7px;
+            height: 13px;
+            background: var(--ribbon);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+        }
+
+        .top-nav {
+            display: flex;
+            gap: 2px;
+            padding: 5px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+        }
+
+        .top-nav .nav-link {
+            padding: 7px 16px;
+            border-radius: 999px;
+            color: var(--muted);
+            font-weight: 700;
+            font-size: .9rem;
+            text-decoration: none;
+            transition: color .25s, background-color .3s var(--ease);
+        }
+
+        .top-nav .nav-link:hover {
+            color: var(--ink);
+        }
+
+        .top-nav .nav-link.active {
+            background: var(--primary);
+            color: var(--primary-ink);
+        }
+
+        /* Logged-in chip */
+        .user-actions {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profile-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 14px 4px 4px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink);
+            font-weight: 700;
+            font-size: .9rem;
+            text-decoration: none;
+            min-width: 0;
+            transition: border-color .25s;
+        }
+
+        .profile-chip:hover {
+            border-color: var(--primary);
+        }
+
+        .chip-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 45%, var(--ribbon)));
+            color: #fff;
+            font-weight: 800;
+            font-size: .85rem;
+            flex-shrink: 0;
+        }
+
+        .chip-name {
+            max-width: 140px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .logout-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 40px;
+            padding: 0 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--ink-2);
+            font-weight: 700;
+            font-size: .88rem;
+            transition: color .25s, border-color .25s;
+        }
+
+        .logout-btn:hover {
+            color: var(--danger);
+            border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+        }
+
+        /* =========================================================
+           5. SIDEBAR (mobile drawer)
+           ========================================================= */
+        #sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: min(300px, 86vw);
+            z-index: 1100;
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+            border-right: 1px solid var(--line);
+            transform: translateX(-100%);
+            transition: transform .45s var(--ease), box-shadow .45s;
+        }
+
+        #sidebar.open {
+            transform: none;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        #sidebar nav {
+            flex: 1;
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow-y: auto;
+        }
+
+        #sidebar nav .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: var(--ink-2);
+            font-weight: 700;
+            text-decoration: none;
+            transition: background-color .25s, color .25s;
+        }
+
+        #sidebar nav .nav-link i {
+            width: 20px;
+            text-align: center;
+            color: var(--muted);
+            transition: color .25s;
+        }
+
+        #sidebar nav .nav-link:hover {
+            background: var(--bg-soft);
+        }
+
+        #sidebar nav .nav-link.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        #sidebar nav .nav-link.active i {
+            color: var(--primary);
+        }
+
+        #sidebar.open nav .nav-link {
+            animation: navIn .45s var(--ease) backwards;
+            animation-delay: calc(var(--i, 0) * 45ms + 80ms);
+        }
+
+        .sidebar-footer {
+            padding: 14px 12px 20px;
+            border-top: 1px solid var(--line);
+        }
+
+        .sidebar-theme {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--surface-2);
+            font-weight: 700;
+            color: var(--ink-2);
+        }
+
+        .sidebar-theme i {
+            width: 20px;
+            text-align: center;
+            color: var(--primary);
+        }
+
+        #sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1050;
+            background: rgba(10, 8, 22, .5);
+            -webkit-backdrop-filter: blur(2px);
+            backdrop-filter: blur(2px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .3s, visibility .3s;
+        }
+
+        #sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* =========================================================
+           6. LAYOUT & PAGES
+           ========================================================= */
+        .main-wrapper {
+            padding-top: var(--header-h);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: tabIn .5s var(--ease);
+        }
+
+        .page-head {
+            padding: clamp(36px, 6vw, 64px) 0 clamp(20px, 3vw, 32px);
+        }
+
+        .page-title {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 4.6vw, 3.3rem);
+            font-weight: 600;
+            line-height: 1.08;
+            letter-spacing: -.025em;
+            font-variation-settings: "opsz" 144;
+        }
+
+        .page-sub {
+            color: var(--muted);
+            margin-top: 10px;
+            max-width: 56ch;
+            font-size: 1.02rem;
+        }
+
+        .section {
+            padding-block: clamp(22px, 3.5vw, 40px);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+            font-weight: 600;
+            line-height: 1.15;
+            letter-spacing: -.015em;
+        }
+
+        .section-sub {
+            color: var(--muted);
+            font-size: .95rem;
+            margin-top: 4px;
+        }
+

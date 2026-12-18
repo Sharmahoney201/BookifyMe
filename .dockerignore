@@ -1,6 +1,11 @@
 target/
 *.db
 *.db-journal
+*.db.bak
 .git/
 .idea/
 .vscode/
+frontend/
+recommender/
+docs/
+secrets.properties
